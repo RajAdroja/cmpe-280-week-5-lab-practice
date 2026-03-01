@@ -1,0 +1,11 @@
+{
+  "latitude": 37.7749,
+  "longitude": -122.4194,
+  "timezone": "UTC",
+  "current": {
+    "temperature_2m": 19.5,
+    "relative_humidity_2m": 62,
+    "wind_speed_10m": 4.2,
+    "weather_code": 3
+  }
+}

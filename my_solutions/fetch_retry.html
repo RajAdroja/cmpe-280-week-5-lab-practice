@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retry w/ Exponential Backoff (My Solution)</title>
+    <style> 
+        body { font-family: system-ui, sans-serif; padding: 2rem; background: #fafafa; }
+        .log { 
+            background: #222; 
+            color: #0f0;
+            border-radius: 6px; 
+            height: 250px; 
+            overflow: auto; 
+            padding: 1rem;
+            margin-top: 1.5rem;
+            font-family: monospace;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+        .log div { margin-bottom: 4px; }
+        .success { color: #0f0; }
+        .failure { color: #f00; }
+        .attempt { color: #aaa; }
+        .warning { color: #f90; }
+        button {
+            padding: 0.5rem 1rem;
+            background: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover { background: #1a252f; }
+        input { padding: 0.5rem; border: 1px solid #ccc; width: 350px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>Retry w/ Exponential Backoff</h1>
+    <label>URL to fetch:</label>
+    <input id="url" value="https://jsonplaceholder.typicode.com/404"/>
+    <button id="go">Execute Fetch</button>
+    <div id="log" class="log"></div>
+
+    <script>
+        const logEl = document.getElementById('log'); 
+        const urlEl = document.getElementById('url'); 
+        const go = document.getElementById('go');
+        
+        // Helper to format logs with timestamps and styles
+        const log = (msg, type = 'default') => { 
+            const time = new Date().toLocaleTimeString([], { hour12: false });
+            let styleClass = '';
+            
+            if (type === 'success') styleClass = 'success';
+            else if (type === 'error') styleClass = 'failure';
+            else if (type === 'attempt') styleClass = 'attempt';
+            else if (type === 'warning') styleClass = 'warning';
+            
+            logEl.innerHTML += `<div class="${styleClass}">[${time}] ${msg}</div>`; 
+            logEl.scrollTop = logEl.scrollHeight; 
+        };
+        
+        async function fetchWithRetry(url, {retries = 3, backoffMs = 300} = {}) {
+            let attempt = 1;
+            let currentDelay = backoffMs;
+            
+            while (attempt <= retries) {
+                try {
+                    log(`Attempt ${attempt}/${retries} - Fetching ${url}`, 'attempt');
+                    const response = await fetch(url);
+                    
+                    if (!response.ok) {
+                        // For 404s/500s throw so we can catch and retry
+                        throw new Error(`HTTP Error: ${response.status} ${response.statusText}`);
+                    }
+                    
+                    return response; // Success
+                } catch (error) {
+                    const isNetwork = error.name === 'TypeError' && error.message.includes('fetch');
+                    const errorDetails = isNetwork ? 'Network Connection Lost' : error.message;
+                    
+                    if (attempt === retries) {
+                        log(`Final attempt failed! Giving up.`, 'error');
+                        throw new Error(`Max retries reached. Last error: ${errorDetails}`);
+                    }
+                    
+                    log(`Request failed: ${errorDetails}`, 'warning');
+                    log(`Waiting ${currentDelay}ms before next attempt...`, 'attempt');
+                    
+                    // Sleep execution for currentDelay
+                    await new Promise(resolve => setTimeout(resolve, currentDelay));
+                    
+                    attempt++;
+                    currentDelay *= 2; // Exponential backoff
+                }
+            }
+        }
+        
+        go.addEventListener('click', async () => {
+            logEl.innerHTML = '';
+            log('Starting execution...', 'attempt');
+            go.disabled = true; // prevent multiple clicks
+            
+            try { 
+                const res = await fetchWithRetry(urlEl.value, {retries: 3, backoffMs: 300}); 
+                log(`SUCCESS: Got valid response (HTTP ${res.status})`, 'success'); 
+            }
+            catch(err) { 
+                log(`FATAL ERROR: ${err.message}`, 'error'); 
+            } finally {
+                go.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

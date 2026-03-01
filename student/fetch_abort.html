@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AbortController (Student)</title>
+<style> body{font-family:system-ui;padding:1.25rem}.status{margin-top:.5rem}</style>
+</head>
+<body>
+<h1>AbortController (Student)</h1>
+<button id="start">Start Slow Request</button>
+<button id="cancel">Cancel</button>
+<div id="status" class="status" aria-live="polite"></div>
+<script>
+ const start=document.getElementById('start'); const cancel=document.getElementById('cancel'); const statusEl=document.getElementById('status');
+ const URL='https://httpbin.org/delay/5'; let controller=null;
+ start.addEventListener('click', async()=>{
+   statusEl.textContent='Request started…';
+   // TODO: create AbortController; pass signal; on cancel -> abort()
+ });
+ cancel.addEventListener('click', ()=>{
+   // TODO: if controller exists, abort()
+ });
+</script>
+</body></html>

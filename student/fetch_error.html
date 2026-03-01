@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Micro-Lab 2 — Error UX (Student)</title>
+<style>
+ body{font-family:system-ui;padding:1.25rem} .error{background:#fee;color:#900;padding:.75rem;border:1px solid #f99;border-radius:10px}
+</style>
+</head>
+<body>
+<h1>Micro-Lab 2 — Error UX (Student)</h1>
+<label for="postId">Post ID:</label>
+<input id="postId" type="number" min="1" value="9999"/>
+<button id="loadBtn">Load</button>
+<div id="msg" aria-live="polite"></div>
+<pre id="output"></pre>
+<script>
+ const idEl=document.getElementById('postId'); const msgEl=document.getElementById('msg'); const outEl=document.getElementById('output');
+ document.getElementById('loadBtn').addEventListener('click', ()=>{
+   msgEl.textContent='Loading...'; outEl.textContent='';
+   load().catch(err=>{ msgEl.innerHTML='<div class="error">Unexpected error. Check console.</div>'; console.error(err); });
+ });
+ async function load(){
+   // TODO:
+   // 1) fetch post by ID
+   // 2) if !response.ok -> show inline error banner
+   // 3) else pretty-print JSON into <pre>
+ }
+</script>
+</body></html>

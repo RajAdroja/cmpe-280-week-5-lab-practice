@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AbortController (My Solution)</title>
+    <style> 
+        body { font-family: system-ui, sans-serif; padding: 2rem; background: #eef2f5; }
+        .status { margin-top: 1.5rem; font-size: 1.1rem; padding: 1rem; border-radius: 4px;}
+        .pending { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .aborted { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        button {
+            padding: 0.5rem 1rem;
+            margin-right: 0.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        #start { background: #28a745; color: white; }
+        #start:hover { background: #218838; }
+        #start:disabled { background: #6c757d; cursor: not-allowed; }
+        #cancel { background: #dc3545; color: white; }
+        #cancel:hover { background: #c82333; }
+        #cancel:disabled { background: #6c757d; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+    <h1>AbortController pattern</h1>
+    <p>Testing cancellation of a slow (5-second delay) HTTP request.</p>
+    
+    <button id="start">Start Slow Request</button>
+    <button id="cancel" disabled>Cancel Request</button>
+    
+    <div id="status" class="status" aria-live="polite">Ready to fetch...</div>
+
+    <script>
+        const startBtn = document.getElementById('start'); 
+        const cancelBtn = document.getElementById('cancel'); 
+        const statusEl = document.getElementById('status');
+        
+        const SLOW_URL = 'https://httpbin.org/delay/5'; 
+        let currentController = null;
+        
+        startBtn.addEventListener('click', async () => {
+            // 1. Create a fresh AbortController for this specific request
+            currentController = new AbortController();
+            
+            // UI state updates
+            statusEl.textContent = '⏳ Request in flight... (Waiting 5s)';
+            statusEl.className = 'status pending';
+            startBtn.disabled = true;
+            cancelBtn.disabled = false;
+            
+            try {
+                // 2. Pass the signal to the fetch call
+                const response = await fetch(SLOW_URL, { 
+                    signal: currentController.signal 
+                });
+                
+                if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
+                
+                const data = await response.json();
+                statusEl.textContent = `✅ Success! Received delay echo data: ${JSON.stringify(data.args)}`;
+                statusEl.className = 'status success';
+                
+            } catch (err) {
+                // 3. Detect if the error was caused by our intentional abortion
+                if (err.name === 'AbortError') {
+                    statusEl.textContent = '🛑 Request was manually aborted by user.';
+                    statusEl.className = 'status aborted';
+                } else {
+                    statusEl.textContent = `❌ Download Failed: ${err.message}`;
+                    statusEl.className = 'status aborted';
+                    console.error('Fetch error:', err);
+                }
+            } finally {
+                // Reset UI
+                startBtn.disabled = false;
+                cancelBtn.disabled = true;
+                currentController = null;
+            }
+        });
+        
+        cancelBtn.addEventListener('click', () => {
+             // If a controller exists and a request is ongoing, abort it immediately
+            if (currentController) {
+                currentController.abort();
+            }
+        });
+    </script>
+</body>
+</html>

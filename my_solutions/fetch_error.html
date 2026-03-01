@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Micro-Lab 2 — Error UX (My Solution)</title>
+    <style>
+        body { font-family: system-ui, sans-serif; padding: 2rem; background-color: #f4f7f6; }
+        .error { 
+            background: #fff0f0; 
+            color: #d90429; 
+            padding: 1rem; 
+            border-left: 5px solid #d90429; 
+            border-radius: 4px;
+            margin-top: 1rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+        }
+        .error::before {
+            content: "⚠️";
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+        .network-error {
+            background: #fff8e1;
+            color: #ff8f00;
+            border-left-color: #ffb300;
+        }
+        .success {
+            color: #2b9348;
+            font-weight: 500;
+            margin-top: 1rem;
+            display: block;
+        }
+        pre {
+            background: #2b2d42;
+            color: #edf2f4;
+            padding: 1.5rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin-top: 1rem;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+        button {
+            background: #4361ee;
+            color: white;
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover { background: #3f37c9; }
+        input { padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; }
+        .controls { display: flex; gap: 10px; align-items: center; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <h1>Micro-Lab 2 — Error UX</h1>
+    
+    <div class="controls">
+        <label for="postId">Post ID:</label>
+        <input id="postId" type="number" min="1" value="9999"/>
+        <button id="loadBtn">Fetch Data</button>
+    </div>
+    
+    <div id="msg" aria-live="polite"></div>
+    <pre id="output" style="display: none;"></pre>
+
+    <script>
+        const idEl = document.getElementById('postId'); 
+        const msgEl = document.getElementById('msg'); 
+        const outEl = document.getElementById('output');
+        
+        document.getElementById('loadBtn').addEventListener('click', async () => {
+            msgEl.innerHTML = '<span style="color: #666;">spinner &nbsp; Loading...</span>'; 
+            outEl.textContent = '';
+            outEl.style.display = 'none';
+            
+            try {
+                await load();
+            } catch(err) { 
+                // Stretch: Display network errors distinctly
+                if (err.name === 'TypeError' && err.message.includes('Failed to fetch')) {
+                    msgEl.innerHTML = `<div class="error network-error">
+                        <strong>Network Disconnected:</strong> Please check your internet connection and try again.
+                    </div>`;
+                } else {
+                    msgEl.innerHTML = `<div class="error">
+                        <strong>Unexpected Execution Error:</strong> ${err.message}. Check console for details.
+                    </div>`;
+                }
+                console.error(err); 
+            }
+        });
+        
+        async function load() {
+            const postId = idEl.value;
+            // 1) fetch post by ID
+            const res = await fetch(`https://jsonplaceholder.typicode.com/posts/${postId}`);
+            
+            // 2) if !response.ok -> show inline error banner
+            if (!res.ok) {
+                let errorMsg = `Server responded with status ${res.status} ${res.statusText}.`;
+                if (res.status === 404) {
+                    errorMsg = `Post ID ${postId} could not be found. Please try another ID.`;
+                }
+                
+                msgEl.innerHTML = `<div class="error">
+                    <strong>HTTP Error:</strong> ${errorMsg}
+                </div>`;
+                return; // Early return to naturally stop execution without throwing an untracked error
+            }
+            
+            msgEl.innerHTML = '<span class="success">Data successfully loaded!</span>';
+            const data = await res.json();
+            
+            // 3) else pretty-print JSON into <pre>
+            outEl.textContent = JSON.stringify(data, null, 4);
+            outEl.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

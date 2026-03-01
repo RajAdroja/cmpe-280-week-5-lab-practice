@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Capstone — Weather Widget (Solution)</title>
+<style>
+ body{font-family:system-ui;padding:1.25rem}.card{border:1px solid #ddd;border-radius:12px;padding:1rem;max-width:420px}
+ .row{display:flex;gap:.75rem;align-items:center}.error{background:#fee;color:#900;padding:.5rem .75rem;border:1px solid #f99;border-radius:8px;margin-top:.5rem}
+</style>
+</head>
+<body>
+<h1>Capstone — Weather Widget (Solution)</h1>
+<div class="row">
+  <label for="city">City:</label>
+  <input id="city" placeholder="e.g., San Francisco" value="San Francisco"/>
+  <button id="go">Get Weather</button>
+</div>
+<div id="msg" aria-live="polite"></div>
+<div id="card" class="card" hidden>
+  <h2 id="title"></h2>
+  <p><strong>Temp:</strong> <span id="temp"></span> °C</p>
+  <p><strong>Humidity:</strong> <span id="hum"></span> %</p>
+  <p><strong>Wind:</strong> <span id="wind"></span> m/s</p>
+</div>
+<script>
+ const msgEl=document.getElementById('msg'), cardEl=document.getElementById('card');
+ const titleEl=document.getElementById('title'), tempEl=document.getElementById('temp');
+ const humEl=document.getElementById('hum'), windEl=document.getElementById('wind');
+ async function getWeatherForCity(city){
+   try{
+     const g=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(city)+'&count=1');
+     if(!g.ok) throw new Error('Geocode HTTP '+g.status);
+     const gjson=await g.json(); if(!gjson.results||!gjson.results.length) throw new Error('City not found');
+     const {latitude, longitude, name, country}=gjson.results[0];
+     const w=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m`);
+     if(!w.ok) throw new Error('Weather HTTP '+w.status);
+     const wjson=await w.json(); return { title: `${name}, ${country}`, current: wjson.current };
+   }catch(err){
+     const f=await fetch('../sample_weather.json'); const fallback=await f.json();
+     return { title: city+' (offline)', current: fallback.current };
+   }
+ }
+ function render(data){
+   titleEl.textContent=data.title;
+   tempEl.textContent=data.current.temperature_2m;
+   humEl.textContent=data.current.relative_humidity_2m;
+   windEl.textContent=data.current.wind_speed_10m;
+   cardEl.hidden=false;
+ }
+ document.getElementById('go').addEventListener('click', async()=>{
+   msgEl.textContent='Loading…'; cardEl.hidden=true;
+   try{ const data=await getWeatherForCity(document.getElementById('city').value); render(data); msgEl.textContent=''; }
+   catch(err){ msgEl.innerHTML='<div class="error">Unable to load weather. Try again.</div>'; console.error(err); }
+ });
+</script>
+</body></html>

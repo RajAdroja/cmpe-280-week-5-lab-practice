@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Micro-Lab 1 — Basic Fetch (Solution)</title>
+<style>
+ body{font-family:system-ui;padding:1.25rem} .post{border:1px solid #ddd;border-radius:10px;padding:1rem}
+</style>
+</head>
+<body>
+<h1>Micro-Lab 1 — Basic Fetch (Solution)</h1>
+<label for="postId">Post ID:</label>
+<input id="postId" type="number" min="1" max="100" value="1"/>
+<button id="loadBtn">Load Post</button>
+<div id="output" class="post" aria-live="polite"></div>
+<script>
+ const idEl=document.getElementById('postId'); const outputEl=document.getElementById('output');
+ async function loadPost(){
+   const id=idEl.value||1;
+   const url=`https://jsonplaceholder.typicode.com/posts/${id}`;
+   const res=await fetch(url);
+   if(!res.ok){ throw new Error('HTTP '+res.status); }
+   const data=await res.json();
+   outputEl.innerHTML=`<h2>${data.title}</h2><p>${data.body}</p>`;
+ }
+ document.getElementById('loadBtn').addEventListener('click', ()=>{
+   outputEl.textContent='Loading...';
+   loadPost().catch(err=>{ outputEl.textContent='Unexpected error (open DevTools)'; console.error(err); });
+ });
+</script>
+</body></html>

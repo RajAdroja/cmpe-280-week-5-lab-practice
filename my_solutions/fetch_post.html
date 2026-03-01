@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Micro-Lab 1 — Basic Fetch (My Solution)</title>
+    <style>
+        body { font-family: system-ui, sans-serif; padding: 1.5rem; background-color: #f9f9f9; }
+        .post { 
+            border: 1px solid #ccc; 
+            border-radius: 8px; 
+            padding: 1.5rem; 
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-top: 1rem;
+        }
+        .post h2 { margin-top: 0; color: #2c3e50; }
+        .post p { color: #555; line-height: 1.5; }
+        .error { color: #d9534f; background-color: #fdf0f0; border-color: #eed3d7; }
+        button { 
+            padding: 0.5rem 1rem; 
+            background-color: #007bff; 
+            color: white; 
+            border: none; 
+            border-radius: 4px; 
+            cursor: pointer; 
+        }
+        button:hover { background-color: #0056b3; }
+        input[type="number"] { padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>Micro-Lab 1 — Basic Fetch</h1>
+    <p>Goal: Fetch a post by ID from JSONPlaceholder and render the title & body.</p>
+    
+    <div>
+        <label for="postId">Post ID:</label>
+        <input id="postId" type="number" min="1" max="100" value="1"/>
+        <button id="loadBtn">Load Post Data</button>
+    </div>
+    
+    <div id="output" class="post" aria-live="polite">
+        <em>Waiting for input...</em>
+    </div>
+
+    <script>
+        const idEl = document.getElementById('postId'); 
+        const outputEl = document.getElementById('output');
+        
+        document.getElementById('loadBtn').addEventListener('click', async () => {
+            const postId = idEl.value;
+            outputEl.innerHTML = '<em>Loading post data...</em>';
+            outputEl.classList.remove('error');
+            
+            try {
+                // 1) Build URL
+                const url = `https://jsonplaceholder.typicode.com/posts/${postId}`;
+                
+                // 2) fetch(url)
+                const res = await fetch(url);
+                
+                // Stretch: handle !response.ok with a friendly error
+                if (!res.ok) {
+                    throw new Error(`Server returned status: ${res.status}. Could not find post ID ${postId}.`);
+                }
+                
+                // 3) await res.json()
+                const data = await res.json();
+                
+                // 4) Render title + body
+                // Using innerHTML to format the output securely with textContent approach mixed in
+                outputEl.innerHTML = ''; // clear loading text
+                
+                const titleEl = document.createElement('h2');
+                titleEl.textContent = `${data.id}. ${data.title}`;
+                
+                const bodyEl = document.createElement('p');
+                bodyEl.textContent = data.body;
+                
+                outputEl.appendChild(titleEl);
+                outputEl.appendChild(bodyEl);
+                
+            } catch (err) {
+                // Determine if it's a network error (Type Error from fetch) or our custom HTTP error
+                const isNetworkError = err.name === 'TypeError';
+                const errorMsg = isNetworkError 
+                    ? 'Network disconnected. Please check your internet connection.'
+                    : err.message;
+                    
+                outputEl.textContent = `Error: ${errorMsg}`;
+                outputEl.classList.add('error');
+                console.error('Fetch error:', err);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Search (Student)</title>
+<style>
+ body{font-family:system-ui;padding:1.25rem} .spinner{display:none} .error{color:#900} ul{padding-left:1rem}
+</style>
+</head>
+<body>
+<h1>Live Search (Student)</h1>
+<input id="q" placeholder="Type to search users…">
+<span id="spinner" class="spinner">Loading…</span>
+<div id="msg"></div><ul id="list"></ul>
+<script>
+ const qEl=document.getElementById('q'); const listEl=document.getElementById('list'); const msgEl=document.getElementById('msg'); const spinner=document.getElementById('spinner');
+ // TODO:
+ // - debounce input (300ms)
+ // - fetch users from https://jsonplaceholder.typicode.com/users
+ // - filter by query (name includes)
+ // - show spinner while loading
+ function render(users){ listEl.innerHTML=users.map(u=>`<li>${u.name} — ${u.email}</li>`).join(''); }
+</script>
+</body></html>

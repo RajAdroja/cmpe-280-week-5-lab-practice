@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retry w/ Exponential Backoff (Solution)</title>
+<style> body{font-family:system-ui;padding:1.25rem}.log{background:#f7f7f7;border:1px solid #ddd;border-radius:10px;height:180px;overflow:auto;padding:.75rem}</style>
+</head>
+<body>
+<h1>Retry w/ Exponential Backoff (Solution)</h1>
+<label>URL (try an invalid one):</label>
+<input id="url" size="60" value="https://jsonplaceholder.typicode.com/404"/>
+<button id="go">Go</button>
+<div id="log" class="log"></div>
+<script>
+ const logEl=document.getElementById('log'); const urlEl=document.getElementById('url'); const go=document.getElementById('go');
+ const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+ const log=(m)=>{ logEl.innerHTML+=m+'<br/>'; logEl.scrollTop=logEl.scrollHeight; };
+ async function fetchWithRetry(url,{retries=3,backoffMs=300}={}){
+   let attempt=0, delay=backoffMs;
+   while(attempt<=retries){
+     try{
+       log('Attempt '+(attempt+1)+'…');
+       const res=await fetch(url);
+       if(!res.ok) throw new Error('HTTP '+res.status);
+       return res;
+     }catch(err){
+       if(attempt===retries) throw err;
+       log('Error: '+err.message+'. Retrying in '+delay+'ms…');
+       await sleep(delay); delay*=2; attempt++;
+     }
+   }
+ }
+ go.addEventListener('click', async ()=>{
+   logEl.innerHTML='';
+   try{ const res=await fetchWithRetry(urlEl.value,{retries:3,backoffMs:300}); log('SUCCESS: HTTP '+res.status); }
+   catch(err){ log('FAILED: '+err.message); }
+ });
+</script>
+</body></html>
