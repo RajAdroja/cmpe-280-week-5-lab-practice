@@ -41,3 +41,26 @@ Open each HTML file directly in a modern browser (no build needed). All external
 - Micro-labs: 5–10 minutes each. Show 1–2 volunteer solutions.
 - Capstone labs: 20–25 minutes. Circulate to unblock students early.
 - Keep a “parking lot” for CORS and security deep dives (Week 11).
+
+
+
+
+
+<img width="1920" height="1080" alt="Screenshot 2026-02-28 at 6 06 28 PM" src="https://github.com/user-attachments/assets/5adf6b19-d852-4241-b356-141469d255e6" />
+
+<img width="1920" height="1080" alt="Screenshot 2026-02-28 at 6 06 11 PM" src="https://github.com/user-attachments/assets/b6ef5237-0598-4c7f-9a32-f469506775be" />
+
+<img width="1920" height="1080" alt="Screenshot 2026-02-28 at 6 05 57 PM" src="https://github.com/user-attachments/assets/e005ada1-6ba6-4387-bad7-b09093cd3e42" />
+
+<img width="1920" height="1080" alt="Screenshot 2026-02-28 at 6 05 50 PM" src="https://github.com/user-attachments/assets/8adf6fe9-a4dd-48e6-870a-15b9e8ddba30" />
+
+<img width="1920" height="1080" alt="Screenshot 2026-02-28 at 6 05 44 PM" src="https://github.com/user-attachments/assets/009212b5-1df7-4e8e-802e-8b1ef3bea971" />
+
+<img width="1920" height="1080" alt="Screenshot 2026-02-28 at 6 05 30 PM" src="https://github.com/user-attachments/assets/7146e6df-c65b-441b-b3bf-b09362891d5e" />
+
+
+
+
+
+
+
